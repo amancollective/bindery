@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bindery: print-ready journal and puzzle books for KDP</title>
+  <meta name="description" content="Make print-ready journal and puzzle book interiors, and covers that fit the spine, for Amazon KDP. Runs entirely in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <img src="logo.svg" alt="Bindery" class="logo" width="132" height="48">
+    <p class="tag">Print-ready journals and puzzle books, without the layout grind.</p>
+  </header>
+
+  <main class="layout">
+    <form class="panel" id="form" aria-label="Book settings">
+      <fieldset>
+        <legend>The book</legend>
+        <label>Kind of book
+          <select id="type" name="type"></select>
+        </label>
+        <div class="row">
+          <label>Trim size
+            <select id="trim" name="trim"></select>
+          </label>
+          <label>Paper and ink
+            <select id="paper" name="paper"></select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" id="bleed" name="bleed"> Print to the edge (bleed)</label>
+        <p class="hint">Leave this off for lined and puzzle pages. Turn it on only if something on your pages runs off the edge.</p>
+      </fieldset>
+
+      <fieldset data-for="notebook">
+        <legend>Pages</legend>
+        <label>Number of pages
+          <input type="number" id="pages" name="pages" min="24" max="828" step="2" inputmode="numeric">
+        </label>
+        <label data-for="ruled">Line spacing
+          <select id="ruling" name="ruling"></select>
+        </label>
+      </fieldset>
+
+      <fieldset data-for="puzzle">
+        <legend>Puzzles</legend>
+        <div class="row">
+          <label>How many
+            <input type="number" id="count" name="count" min="1" max="600" inputmode="numeric">
+          </label>
+          <label>Level
+            <select id="level" name="level"></select>
+          </label>
+        </div>
+        <label data-for="sudoku">Puzzles on each page
+          <select id="perPage" name="perPage">
+            <option value="1">One, large</option>
+            <option value="2">Two</option>
+            <option value="4">Four, small</option>
+          </select>
+        </label>
+        <label data-for="wordsearch">Word lists, one puzzle on each line
+          <textarea id="lists" name="lists" rows="8" spellcheck="false"></textarea>
+        </label>
+        <p class="hint" data-for="wordsearch">Write a theme, a colon, then the words with commas between them. Lists are used in turn until there are enough puzzles.</p>
+        <button type="button" class="btn ghost small" id="reshuffle">Make new puzzles</button>
+        <p class="hint">Solutions go at the back of the book.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Title and extras</legend>
+        <label>Title <input type="text" id="title" name="title" maxlength="120"></label>
+        <label>Subtitle <input type="text" id="subtitle" name="subtitle" maxlength="160"></label>
+        <label>Author <input type="text" id="author" name="author" maxlength="80"></label>
+        <label class="check"><input type="checkbox" id="titlePage" name="titlePage"> A title page at the front</label>
+        <label class="check"><input type="checkbox" id="belongsTo" name="belongsTo"> A "This book belongs to" page</label>
+        <label class="check"><input type="checkbox" id="pageNumbers" name="pageNumbers"> Page numbers</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Cover</legend>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Cover colours"></div>
+        <div class="row">
+          <label>Background <input type="color" id="bg" name="bg"></label>
+          <label>Text <input type="color" id="ink" name="ink"></label>
+        </div>
+        <label>Back cover text <textarea id="blurb" name="blurb" rows="4" maxlength="1200"></textarea></label>
+        <p class="hint">Want your own cover art instead? Use the size and spine width shown, and leave the barcode area clear.</p>
+      </fieldset>
+    </form>
+
+    <section class="result" aria-label="Your book">
+      <div class="facts" id="facts" aria-live="polite"></div>
+      <div class="notes" id="notes" aria-live="polite"></div>
+      <div class="downloads">
+        <button type="button" class="btn" id="dl-interior">Download interior PDF</button>
+        <button type="button" class="btn" id="dl-cover">Download cover PDF</button>
+        <span class="busy" id="busy" hidden>Making your file…</span>
+      </div>
+
+      <nav class="tabs" aria-label="Preview">
+        <button type="button" data-tab="pages" aria-pressed="true">Pages</button>
+        <button type="button" data-tab="cover" aria-pressed="false">Cover</button>
+      </nav>
+      <div id="preview-pages" class="spreads"></div>
+      <div id="preview-cover" class="cover-view" hidden>
+        <div id="cover-svg"></div>
+        <p class="legend"><span class="key red"></span> Trim and spine folds <span class="key blue"></span> Keep text inside, and the barcode area clear. These lines aren't in the PDF.</p>
+      </div>
+
+      <details class="kdp">
+        <summary>Putting it on KDP</summary>
+        <ol>
+          <li>On KDP, create a paperback and fill in the details.</li>
+          <li>Under <b>Print options</b>, choose the same paper, ink and trim size as here, and the same bleed setting.</li>
+          <li>Under <b>Manuscript</b>, upload the interior PDF.</li>
+          <li>Under <b>Book cover</b>, choose <b>Upload a cover you already have</b> and upload the cover PDF.</li>
+          <li>Open <b>Launch Previewer</b> and check every page before you publish.</li>
+        </ol>
+        <p>If you change the number of pages, download the cover again. The spine width depends on the page count.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Bindery is free and open source. Your books are made in this browser and nothing is uploaded. <a href="https://github.com/amancollective/bindery">Source code</a> · Made by <a href="https://amandudeja.com">Aman Dudeja</a></p>
+    <p class="small">Not made by or connected with Amazon. Kindle Direct Publishing and KDP are Amazon's names.</p>
+  </footer>
+</body>
+</html>

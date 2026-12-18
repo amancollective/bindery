@@ -1,0 +1,33 @@
+{
+  "name": "bindery",
+  "version": "1.0.0",
+  "description": "Make print-ready journal and puzzle book interiors, and covers that fit the spine, for Amazon KDP. Runs in your browser.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "author": "Aman Dudeja (https://amandudeja.com)",
+  "homepage": "https://github.com/amancollective/bindery",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amancollective/bindery.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amancollective/bindery/issues"
+  },
+  "keywords": [
+    "kdp",
+    "low-content-books",
+    "journal",
+    "sudoku",
+    "word-search",
+    "pdf",
+    "self-publishing"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test"
+  }
+}

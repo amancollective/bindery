@@ -1,0 +1,33 @@
+name: Something's broken
+description: Bindery isn't doing what it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Making an interior
+        - Making a cover
+        - Puzzles
+        - KDP rejected my file
+        - Running it on my own computer
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Your book settings
+      description: Book type, trim size, page count, paper, and bleed on or off. Remove anything private first.
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, device or system
+      placeholder: e.g. Chrome on Windows, Safari on iPhone
