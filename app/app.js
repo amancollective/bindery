@@ -7,6 +7,9 @@ import { RULINGS } from './lib/interiors.js';
 import { LEVELS as SUDOKU_LEVELS } from './lib/sudoku.js';
 import { LEVELS as WS_LEVELS } from './lib/wordsearch.js';
 
+// Like replaceChildren, but skips null and false, which replaceChildren would show as text.
+const fillIn = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
+
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const KEY = 'bindery.settings';
@@ -32,7 +35,7 @@ let cfg = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch { /* storage full or blocked */ } };
 
 const opt = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
-const fill = (sel, entries) => { sel.replaceChildren(...entries.map(([v, t]) => opt(v, t))); };
+const fill = (sel, entries) => { fillIn(sel, ...entries.map(([v, t]) => opt(v, t))); };
 
 fill($('#type'), Object.entries(TYPES).map(([k, t]) => [k, t.name]));
 fill($('#trim'), TRIMS.map((t) => [t.id, trimName(t)]));
@@ -47,7 +50,7 @@ function levels() {
 }
 
 function swatches() {
-  $('#swatches').replaceChildren(...COVERS.map((c) => {
+  fillIn($('#swatches'), ...COVERS.map((c) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'swatch'; b.setAttribute('role', 'radio');
     b.setAttribute('aria-label', c.name); b.title = c.name; b.textContent = 'A';
@@ -110,14 +113,14 @@ function render() {
   book = plan(cfg);
   const s = summary(book);
   const fact = (label, value) => { const d = document.createElement('div'); d.className = 'fact'; const sp = document.createElement('span'); sp.textContent = label; const b = document.createElement('b'); b.textContent = value; d.append(sp, b); return d; };
-  $('#facts').replaceChildren(
+  fillIn($('#facts'), 
     fact('Trim size', s.trim), fact('Pages', String(s.pages)), fact('Spine width', `${s.spine.toFixed(3)} in`),
     fact('Full cover', s.cover), fact('Spine text', s.spineText ? 'Yes' : 'Too thin'),
   );
   const notes = [...book.problems.map((t) => [t, 'bad']), ...book.notes.slice(0, 6).map((t) => [t, ''])];
   if (book.notes.length > 6) notes.push([`And ${book.notes.length - 6} more notes like these.`, '']);
   if (!s.spineText) notes.push([`KDP only allows text on the spine from 80 pages. This book has ${s.pages}, so the spine is left plain.`, '']);
-  $('#notes').replaceChildren(...notes.map(([t, c]) => { const p = document.createElement('p'); p.textContent = t; if (c) p.className = c; return p; }));
+  fillIn($('#notes'), ...notes.map(([t, c]) => { const p = document.createElement('p'); p.textContent = t; if (c) p.className = c; return p; }));
   for (const id of ['#dl-interior', '#dl-cover']) $(id).disabled = book.problems.length > 0;
 
   const n = book.total;
@@ -126,7 +129,7 @@ function render() {
   if (firstSolution > 0) picks = [0, 1, 2, 3, firstSolution, n - 1];
   else picks.push(n - 1);
   const shown = interiorSVG(book, [...new Set(picks)].filter((i) => i < n).sort((a, b) => a - b));
-  $('#preview-pages').replaceChildren(...shown.map((p) => {
+  fillIn($('#preview-pages'), ...shown.map((p) => {
     const f = document.createElement('figure'); f.className = 'sheet';
     const cap = document.createElement('figcaption'); cap.textContent = `Page ${p.index + 1} · ${p.kind}`;
     f.append(svgNode(p.svg), cap);
@@ -135,7 +138,7 @@ function render() {
   if (!$('#preview-cover').hidden) showCover();
 }
 
-function showCover() { $('#cover-svg').replaceChildren(svgNode(coverSVG(book))); }
+function showCover() { fillIn($('#cover-svg'), svgNode(coverSVG(book))); }
 
 for (const b of $$('[data-tab]')) {
   b.addEventListener('click', () => {
